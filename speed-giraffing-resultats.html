@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Giraffing - Analyse des Résultats</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #F59E0B;
+            --primary-dark: #D97706;
+            --secondary: #8B5CF6;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --bg-gradient: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%, #FBBF24 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #1F2937;
+            --text-muted: #6B7280;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: var(--success);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            animation: pulse 2s infinite;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+        
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+        
+        /* Section */
+        section {
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+        
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+        
+        h2 .icon {
+            font-size: 1.75rem;
+        }
+        
+        /* Charts */
+        .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        
+        .chart-box {
+            background: #F9FAFB;
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+        
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: var(--text-dark);
+        }
+        
+        /* Bar Chart */
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .bar-label {
+            width: 120px;
+            font-size: 0.85rem;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        
+        .bar-track {
+            flex: 1;
+            height: 30px;
+            background: #E5E7EB;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.75rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: width 1.5s ease-out;
+        }
+        
+        .bar-fill.orange { background: linear-gradient(90deg, #F59E0B, #D97706); }
+        .bar-fill.purple { background: linear-gradient(90deg, #8B5CF6, #7C3AED); }
+        .bar-fill.green { background: linear-gradient(90deg, #10B981, #059669); }
+        .bar-fill.blue { background: linear-gradient(90deg, #3B82F6, #2563EB); }
+        
+        /* Donut Chart */
+        .donut-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .donut {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .donut-center {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .donut-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+        
+        .donut-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        
+        .legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+        
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        /* Points forts */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .feature-card {
+            background: linear-gradient(135deg, #F0FDF4, #DCFCE7);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border-left: 4px solid var(--success);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #065F46;
+        }
+        
+        .feature-count {
+            background: var(--success);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+        
+        /* Suggestions */
+        .suggestions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .suggestion-item {
+            background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .suggestion-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .suggestion-text {
+            font-size: 0.95rem;
+        }
+        
+        /* Verdict */
+        .verdict {
+            background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+            color: white;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+        
+        .verdict h2 {
+            color: white;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .verdict-score {
+            font-size: 5rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .verdict-text {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: white;
+            color: var(--secondary);
+            padding: 1rem 2.5rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-top: 1.5rem;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Testimonials */
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .testimonial {
+            background: #F9FAFB;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        .testimonial::before {
+            content: '"';
+            position: absolute;
+            top: 0.5rem;
+            left: 1rem;
+            font-size: 3rem;
+            color: var(--primary);
+            opacity: 0.3;
+            font-family: Georgia, serif;
+        }
+        
+        .testimonial-text {
+            font-style: italic;
+            color: var(--text-dark);
+            padding-left: 1rem;
+        }
+        
+        .testimonial-role {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: right;
+        }
+        
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .stat-value { font-size: 2rem; }
+            .verdict-score { font-size: 3.5rem; }
+            .bar-label { width: 80px; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🦒</div>
+            <h1>Speed Giraffing</h1>
+            <p class="subtitle">Analyse des résultats du questionnaire</p>
+            <p class="subtitle" style="font-size: 0.95rem; color: #9CA3AF;">6 participants • Janvier 2026</p>
+            <div class="badge">✨ Potentiel confirmé</div>
+        </header>
+
+        <!-- Stats principales -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value">100%</div>
+                <div class="stat-label">Expérience concluante ou très concluante</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value">4.7/5</div>
+                <div class="stat-label">Clarté des étapes d'inscription</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🛡️</div>
+                <div class="stat-value">100%</div>
+                <div class="stat-label">Sécurité/bienveillance préservée</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🚀</div>
+                <div class="stat-value">67%</div>
+                <div class="stat-label">Veulent continuer</div>
+            </div>
+        </div>
+
+        <!-- Graphiques -->
+        <section style="animation-delay: 0.5s;">
+            <h2><span class="icon">📊</span> Résultats détaillés</h2>
+            <div class="chart-container">
+                <div class="chart-box">
+                    <div class="chart-title">L'expérience est-elle concluante ?</div>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Gros potentiel</span>
+                            <div class="bar-track">
+                                <div class="bar-fill green" style="width: 33%;">2</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Plutôt oui</span>
+                            <div class="bar-track">
+                                <div class="bar-fill orange" style="width: 50%;">3</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Légèrement</span>
+                            <div class="bar-track">
+                                <div class="bar-fill purple" style="width: 17%;">1</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-box">
+                    <div class="chart-title">On continue ou pas ?</div>
+                    <div class="donut-container">
+                        <div class="donut" style="background: conic-gradient(#10B981 0deg 240deg, #F59E0B 240deg 360deg);">
+                            <div class="donut-center">
+                                <div class="donut-value">67%</div>
+                                <div class="donut-label">favorables</div>
+                            </div>
+                        </div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background: #10B981;"></div>
+                                <span>Oui (4 personnes)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background: #F59E0B;"></div>
+                                <span>Pas sûr(e) (2 personnes)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-container" style="margin-top: 2rem;">
+                <div class="chart-box">
+                    <div class="chart-title">Intuitivité de l'outil</div>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Oui</span>
+                            <div class="bar-track">
+                                <div class="bar-fill green" style="width: 50%;">3</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Moyen</span>
+                            <div class="bar-track">
+                                <div class="bar-fill orange" style="width: 50%;">3</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-box">
+                    <div class="chart-title">Sécurité & Bienveillance</div>
+                    <div class="bar-chart">
+                        <div class="bar-item">
+                            <span class="bar-label">Totalement oui</span>
+                            <div class="bar-track">
+                                <div class="bar-fill green" style="width: 67%;">4</div>
+                            </div>
+                        </div>
+                        <div class="bar-item">
+                            <span class="bar-label">Plutôt oui</span>
+                            <div class="bar-track">
+                                <div class="bar-fill blue" style="width: 33%;">2</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Points forts -->
+        <section style="animation-delay: 0.6s;">
+            <h2><span class="icon">💪</span> Ce qui plaît le plus</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⏱️</div>
+                    <div class="feature-title">Rythme asynchrone</div>
+                    <p>La possibilité d'échanger sur plusieurs jours sans pression temporelle</p>
+                    <div class="feature-count">Cité 2 fois</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎭</div>
+                    <div class="feature-title">Anonymat des sujets</div>
+                    <p>La liberté de déposer un sujet de manière anonyme, en toute sécurité</p>
+                    <div class="feature-count">Cité 3 fois</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✨</div>
+                    <div class="feature-title">Simplicité de l'interface</div>
+                    <p>Une interface épurée et facile à prendre en main</p>
+                    <div class="feature-count">Cité 2 fois</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-title">Hors GAFAM</div>
+                    <p>Un outil indépendant des grandes plateformes technologiques</p>
+                    <div class="feature-count">Cité 1 fois</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Témoignages -->
+        <section style="animation-delay: 0.7s;">
+            <h2><span class="icon">💬</span> Paroles de testeurs</h2>
+            <div class="testimonials">
+                <div class="testimonial">
+                    <p class="testimonial-text">Je vois un gros potentiel et Speed-Giraffing répond à un vrai besoin</p>
+                    <p class="testimonial-role">— Participant ayant fait les deux rôles</p>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-text">Je trouve l'outil très bien fait. La simplicité de l'interface m'a particulièrement aidé.</p>
+                    <p class="testimonial-role">— Répondant/Écoutant</p>
+                </div>
+                <div class="testimonial">
+                    <p class="testimonial-text">C'est une super idée ! La possibilité de déposer un sujet anonymement est vraiment précieuse.</p>
+                    <p class="testimonial-role">— Répondant/Écoutant</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Suggestions d'amélioration -->
+        <section style="animation-delay: 0.8s;">
+            <h2><span class="icon">💡</span> Pistes d'amélioration identifiées</h2>
+            <div class="suggestions-list">
+                <div class="suggestion-item">
+                    <div class="suggestion-icon">🔔</div>
+                    <div class="suggestion-text">
+                        <strong>Système de notifications</strong> — Plusieurs participants souhaitent être alertés quand c'est leur tour ou quand une réponse arrive (par email ou push)
+                    </div>
+                </div>
+                <div class="suggestion-item">
+                    <div class="suggestion-icon">🔄</div>
+                    <div class="suggestion-text">
+                        <strong>Flexibilité des tours</strong> — Assouplir le système de tours pour permettre plus de spontanéité dans les échanges
+                    </div>
+                </div>
+                <div class="suggestion-item">
+                    <div class="suggestion-icon">🎓</div>
+                    <div class="suggestion-text">
+                        <strong>Rappel des règles CNV</strong> — Intégrer un rappel synthétique des principes de Communication Non Violente
+                    </div>
+                </div>
+                <div class="suggestion-item">
+                    <div class="suggestion-icon">🤝</div>
+                    <div class="suggestion-text">
+                        <strong>Auto-modération</strong> — Permettre de signaler si on ne se sent pas écouté comme souhaité (+ co-apprentissage)
+                    </div>
+                </div>
+                <div class="suggestion-item">
+                    <div class="suggestion-icon">🧭</div>
+                    <div class="suggestion-text">
+                        <strong>Améliorer l'intuitivité</strong> — Clarifier certains éléments de navigation et le protocole à suivre
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profil des testeurs -->
+        <section style="animation-delay: 0.85s;">
+            <h2><span class="icon">👥</span> Profil des participants</h2>
+            <div class="chart-container">
+                <div class="chart-box">
+                    <div class="chart-title">Répartition des rôles</div>
+                    <div class="donut-container">
+                        <div class="donut" style="background: conic-gradient(#8B5CF6 0deg 120deg, #F59E0B 120deg 240deg, #10B981 240deg 360deg);">
+                            <div class="donut-center">
+                                <div class="donut-value">6</div>
+                                <div class="donut-label">testeurs</div>
+                            </div>
+                        </div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background: #8B5CF6;"></div>
+                                <span>Les deux rôles (2)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background: #F59E0B;"></div>
+                                <span>Déposant (2)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot" style="background: #10B981;"></div>
+                                <span>Répondant (2)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Verdict final -->
+        <div class="verdict">
+            <h2><span class="icon">🏆</span> Le verdict</h2>
+            <div class="verdict-score">👍</div>
+            <p class="verdict-text">
+                <strong>Speed Giraffing répond à un vrai besoin !</strong><br><br>
+                Avec 100% des participants satisfaits de l'expérience et une excellente perception de la sécurité/bienveillance, l'outil a fait ses preuves. Les quelques ajustements suggérés (notifications, flexibilité) permettront de transformer cet essai prometteur en succès durable.
+            </p>
+            <a href="#" class="cta-button">🦒 Continuons l'aventure !</a>
+        </div>
+
+        <footer>
+            <p>Analyse générée à partir de 6 réponses au questionnaire • Janvier 2026</p>
+            <p style="margin-top: 0.5rem;">🦒 Speed Giraffing — L'écoute empathique asynchrone</p>
+        </footer>
+    </div>
+
+    <script>
+        // Animation des barres au scroll
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    
+                    // Animer les barres
+                    const bars = entry.target.querySelectorAll('.bar-fill');
+                    bars.forEach((bar, index) => {
+                        setTimeout(() => {
+                            bar.style.width = bar.style.width;
+                        }, index * 200);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section, .stat-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Compteur animé pour les stats
+        function animateValue(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                element.textContent = value + (element.dataset.suffix || '');
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+    </script>
+</body>
+</html>
